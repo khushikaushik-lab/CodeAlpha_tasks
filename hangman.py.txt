@@ -1,0 +1,95 @@
+import random # Used to randomly select a word from our list
+
+
+def save_game_result(word, outcome, guesses_left):
+    """
+    Saves the game summary into a text file.
+    'a' mode is used so it appends new games to the history without deleting old ones.
+    """
+    try:
+        with open("hangman_results.txt", "a") as file:
+            file.write("--- Game Record ---\n")
+            file.write(f"Secret Word: {word}\n")
+            file.write(f"Outcome: {outcome}\n")
+            file.write(f"Incorrect Guesses Left: {guesses_left}\n\n")
+        print("\n💾 Game results have been saved to 'hangman_results.txt'")
+    except IOError:
+        print("\n⚠️ Warning: Could not save game results to file.")
+
+
+def play_hangman():
+    # 1. Define a small list of exactly 5 predefined words
+    word_list = ["python", "coding", "script", "genius", "blocks"]
+    
+    # Randomly select one word from the list
+    secret_word = random.choice(word_list)
+    
+    # Track the letters the player has guessed
+    guessed_letters = set()
+    
+    # Track incorrect guesses (limit is 6)
+    incorrect_guesses = 0
+    max_turns = 6
+
+
+    print("====================================")
+    print(" WELCOME TO THE HANGMAN GAME! ")
+    print("====================================")
+    print(f"I am thinking of a word. You have {max_turns} incorrect guesses allowed.")
+    
+    # The main game loop
+    while incorrect_guesses < max_turns:
+        # Display the current state of the word (e.g., p _ t h _ n)
+        displayed_word = []
+        for letter in secret_word:
+            if letter in guessed_letters:
+                displayed_word.append(letter)
+            else:
+                displayed_word.append("_")
+        
+        print("\nWord: " + " ".join(displayed_word))
+        print(f"Incorrect guesses left: {max_turns - incorrect_guesses}")
+        
+        # Check if the player has revealed all the letters (Win condition)
+        if "_" not in displayed_word:
+            print("\n🎉 Congratulations! You guessed the word correctly! 🎉")
+            save_game_result(secret_word, "WON", max_turns - incorrect_guesses)
+            break
+
+
+        # Get basic console input from the user
+        guess = input("Guess a letter: ").lower().strip()
+
+
+        # Input Validation: Ensure it's a single alphabetic letter
+        if len(guess) != 1 or not guess.isalpha():
+            print("❌ Invalid input. Please enter a single letter.")
+            continue
+            
+        # Check if the letter was already guessed
+        if guess in guessed_letters:
+            print(f"⚠️ You already guessed '{guess}'. Try a different letter.")
+            continue
+
+
+        # Add the new guess to our tracking set
+        guessed_letters.add(guess)
+
+
+        # Check if the guess is in the secret word
+        if guess in secret_word:
+            print(f"✅ Good job! '{guess}' is in the word.")
+        else:
+            incorrect_guesses += 1
+            print(f"❌ Oops! '{guess}' is not in the word.")
+
+
+    # Check if the player ran out of turns (Loss condition)
+    if incorrect_guesses == max_turns:
+        print("\n💥 Game Over! You ran out of guesses.")
+        print(f"The secret word was: '{secret_word}'")
+        save_game_result(secret_word, "LOST", 0)
+
+
+if __name__ == "__main__":
+    play_hangman()
