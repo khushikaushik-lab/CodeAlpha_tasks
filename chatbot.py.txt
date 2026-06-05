@@ -1,0 +1,43 @@
+def start_chatbot():
+"""
+Main function to run the rule-based chatbot.
+It loops indefinitely until the user inputs a exit command like 'bye'.
+"""
+print("====================================")
+print(" WELCOME TO THE CODEALPHA ")
+print(" BASIC CHATBOT ")
+print("====================================")
+print("Bot: Hello! I am a rule-based assistant. Type 'bye' to exit the chat.")
+
+# Infinite conversation loop to keep the chat alive
+while True:
+# Capture console input from the user and remove extra spaces
+user_input = input("\nYou: ").strip()
+
+# Convert input to lowercase so the bot handles "Hello", "HELLO", and "hello" the same way
+clean_input = user_input.lower()
+
+# Rule-matching using conditional logic (if-elif-else)
+if clean_input == "":
+print("Bot: I didn't catch that. Please say something!")
+
+elif "hello" in clean_input or "hi" in clean_input:
+print("Bot: Hi!")
+
+elif "how are you" in clean_input:
+print("Bot: I'm fine, thanks!")
+
+elif "your name" in clean_input:
+print("Bot: I am the CodeAlpha Basic Chatbot.")
+
+elif "bye" in clean_input or "goodbye" in clean_input:
+print("Bot: Goodbye!")
+# Break statement to stop the loop and exit the program
+break
+
+else:
+# Fallback response for unhandled inputs
+print("Bot: I'm sorry, I don't understand that. Try saying 'hello' or 'how are you'.")
+
+if __name__ == "__main__":
+start_chatbot()

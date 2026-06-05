@@ -1,0 +1,104 @@
+def save_portfolio_to_file(portfolio, total_value, filename="portfolio_summary.txt"):
+"""
+Saves the calculated stock portfolio summary cleanly into a text file.
+"""
+try:
+with open(filename, "w", encoding="utf-8") as file:
+file.write("====================================\n")
+file.write(" STOCK PORTFOLIO SUMMARY \n")
+file.write("====================================\n")
+file.write(f"{'Stock':<10}{'Quantity':<10}{'Current Price':<15}{'Total Value':<15}\n")
+file.write("-" * 50 + "\n")
+
+for ticker, data in portfolio.items():
+file.write(f"{ticker:<10}{data['quantity']:<10}${data['price']:<14.2f}${data['subtotal']:<14.2f}\n")
+
+file.write("-" * 50 + "\n")
+file.write(f"Total Investment Value: ${total_value:,.2f}\n")
+print(f"\n💾 Success! Portfolio summary saved to '{filename}'")
+except IOError:
+print("\n⚠️ Warning: Could not save the portfolio data to a file.")
+
+def run_portfolio_tracker():
+# 1. Hardcoded dictionary to define real-world stock prices
+stock_prices = {
+"AAPL": 180,
+"TSLA": 250,
+"NVDA": 400,
+"MSFT": 350,
+"AMZN": 130
+}
+
+# Dictionary to keep track of user-inputted holdings
+user_portfolio = {}
+total_investment_value = 0.0
+
+print("====================================")
+print(" STOCK PORTFOLIO TRACKER ")
+print("====================================")
+print("Available stocks to track in this system:")
+for ticker, price in stock_prices.items():
+print(f" • {ticker}: ${price}")
+print("====================================")
+
+# Input loop to collect user data
+while True:
+ticker_input = input("\nEnter stock symbol to add (or type 'calculate' to finish): ").strip().upper()
+
+if ticker_input == 'CALCULATE':
+break
+
+# Validate if the entered ticker exists in our hardcoded dictionary
+if ticker_input not in stock_prices:
+print(f"❌ '{ticker_input}' is not in our system database. Please pick a valid stock from the list.")
+continue
+
+# Get and validate the quantity input
+try:
+quantity_input = int(input(f"Enter the quantity of shares you own for {ticker_input}: "))
+if quantity_input <= 0:
+print("❌ Quantity must be a positive number greater than 0.")
+continue
+except ValueError:
+print("❌ Invalid input. Please enter a whole number for share quantity.")
+continue
+
+# If stock already was added previously, accumulate the shares
+if ticker_input in user_portfolio:
+user_portfolio[ticker_input]['quantity'] += quantity_input
+else:
+user_portfolio[ticker_input] = {
+'quantity': quantity_input,
+'price': stock_prices[ticker_input]
+}
+print(f"✅ Added {quantity_input} shares of {ticker_input} to your tracker.")
+
+# Check if the user actually input any data before calculating
+if not user_portfolio:
+print("\n📭 Portfolio is empty. No investments to calculate.")
+return
+
+print("\nProcessing calculations...")
+print("\n====================================")
+print(" YOUR LIVE PORTFOLIO ")
+print("====================================")
+print(f"{'Stock':<10}{'Quantity':<10}{'Price':<10}{'Total Value':<10}")
+print("-" * 45)
+
+# Perform arithmetic operations across data entries
+for ticker, data in user_portfolio.items():
+subtotal = data['quantity'] * data['price']
+user_portfolio[ticker]['subtotal'] = subtotal # Save the arithmetic total for printing
+total_investment_value += subtotal
+
+print(f"{ticker:<10}{data['quantity']:<10}${data['price']:<9.2f}${subtotal:<10.2f}")
+
+print("-" * 45)
+print(f"TOTAL PORTFOLIO VALUE: ${total_investment_value:,.2f}")
+print("====================================")
+
+# Automatically save results to file
+save_portfolio_to_file(user_portfolio, total_investment_value)
+
+if __name__ == "__main__":
+run_portfolio_tracker()
